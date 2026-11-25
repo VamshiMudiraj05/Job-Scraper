@@ -1,0 +1,23 @@
+{
+  "name": "job-scraper-india",
+  "version": "1.4.1",
+  "description": "Job Scraper India: LinkedIn-first job discovery tool for Hyderabad and India",
+  "scripts": {
+    "dev": "python app.py",
+    "start": "python app.py",
+    "discover": "python -m jobspy --discover",
+    "test": "python -m pytest -v tests"
+  },
+  "keywords": [
+    "jobs-scraper",
+    "linkedin",
+    "naukri",
+    "indeed",
+    "hyderabad",
+    "india"
+  ],
+  "author": "Vamshi Mudiraj <vmudiraj330@gmail.com>",
+  "homepage": "https://github.com/VamshiMudiraj05/Job-Scraper",
+  "license": "MIT"
+}
+

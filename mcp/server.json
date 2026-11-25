@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.speedyapply/jobspy",
+  "title": "JobSpy",
+  "description": "Search LinkedIn, Naukri, and Indeed job boards (India & Hyderabad focused)",
+  "version": "1.4.1",
+  "websiteUrl": "https://github.com/VamshiMudiraj05/Job-Scraper/tree/main/mcp",
+  "repository": {
+    "url": "https://github.com/VamshiMudiraj05/Job-Scraper",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-jobspy",
+      "version": "1.4.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

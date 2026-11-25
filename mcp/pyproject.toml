@@ -1,0 +1,39 @@
+[project]
+name = "mcp-jobspy"
+version = "1.4.1"
+description = "JobSpy MCP Server: job scraper for LinkedIn, Naukri & Indeed (India & Hyderabad focused)"
+readme = "README.md"
+maintainers = [
+    { name = "Vamshi Mudiraj", email = "vmudiraj330@gmail.com" },
+]
+license = "MIT"
+keywords = ["jobs-scraper", "linkedin", "naukri", "indeed", "india", "hyderabad", "cli", "mcp", "mcp-server"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+    "Topic :: Office/Business",
+]
+requires-python = ">=3.10"
+dependencies = ["python-jobspy[mcp]==1.4.1"]
+
+[project.urls]
+Homepage = "https://github.com/VamshiMudiraj05/Job-Scraper"
+Issues = "https://github.com/VamshiMudiraj05/Job-Scraper/issues"
+"Release notes" = "https://github.com/VamshiMudiraj05/Job-Scraper/releases"
+Documentation = "https://github.com/VamshiMudiraj05/Job-Scraper/tree/main/mcp"
+
+[project.scripts]
+mcp-jobspy = "jobspy.mcp:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true

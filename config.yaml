@@ -1,0 +1,140 @@
+# ==============================================================================
+# JobSpy India Configuration: Entry-Level Software, Data & AI Discovery
+# Target Location Priority: 1. Hyderabad | 2. Remote (India) | 3. Bengaluru
+# ==============================================================================
+
+sources:
+  enabled:
+    - linkedin    # Primary source
+    - naukri      # Secondary source (India's premier portal)
+    - indeed      # Secondary source (Configured for in.indeed.com)
+  primary: linkedin
+
+search:
+  country: india
+  default_location: "Hyderabad, Telangana, India"
+  results_per_query: 15
+  fetch_description: false  # Set true to fetch full markdown job descriptions
+
+  # Target Indian locations prioritized
+  locations:
+    - "Hyderabad, Telangana, India"     # Priority 1
+    - "Bengaluru, Karnataka, India"     # Priority 3
+    - "Pune, Maharashtra, India"        # Priority 4
+
+  # Target Job Roles & Categories (Software, Data, AI exclusively)
+  categories:
+    software_development:
+      - "Software Engineer"
+      - "Associate Software Engineer"
+      - "Software Developer"
+      - "Associate Software Developer"
+      - "Junior Software Engineer"
+      - "Graduate Software Engineer"
+      - "Entry-Level Software Engineer"
+      - "Full Stack Developer"
+      - "Python Full Stack Developer"
+      - "Java Full Stack Developer"
+      - "Front-End Developer"
+      - "Back-End Developer"
+      - "Java Developer"
+      - "Python Developer"
+      - "Backend Engineer"
+      - "Frontend Engineer"
+      - "Web Developer"
+      - "Application Developer"
+      - "Software Development Engineer"
+      - "SDE I"
+      - "Application Engineer"
+      - "Software Engineer Intern"
+      - "Full Stack Developer Intern"
+      - "Front-End Developer Intern"
+      - "Back-End Developer Intern"
+      - "Java Developer Intern"
+      - "Python Developer Intern"
+
+    data_science_and_engineering:
+      - "Data Scientist"
+      - "Associate Data Scientist"
+      - "Junior Data Scientist"
+      - "Data Analyst"
+      - "Associate Data Analyst"
+      - "Junior Data Analyst"
+      - "Business Data Analyst"
+      - "Data Engineer"
+      - "Associate Data Engineer"
+      - "Junior Data Engineer"
+      - "Big Data Engineer"
+      - "Analytics Engineer"
+      - "Machine Learning Engineer"
+      - "AI/ML Engineer"
+      - "Junior Machine Learning Engineer"
+      - "Data Science Intern"
+      - "Data Analyst Intern"
+      - "Data Engineer Intern"
+      - "Machine Learning Intern"
+
+    artificial_intelligence:
+      - "AI Engineer"
+      - "Associate AI Engineer"
+      - "Junior AI Engineer"
+      - "Generative AI Engineer"
+      - "AI Application Developer"
+      - "AI Software Engineer"
+      - "Applied AI Engineer"
+      - "LLM Engineer"
+      - "AI Agent Engineer"
+      - "NLP Engineer"
+      - "Deep Learning Engineer"
+      - "MLOps Engineer"
+      - "AML Engineer"
+      - "Associate AML Engineer"
+      - "Junior AML Engineer"
+
+  # Active search terms list combined from target categories
+  terms:
+    - "Associate Software Engineer"
+    - "Software Engineer"
+    - "Java Developer"
+    - "Python Developer"
+    - "Full Stack Developer"
+    - "Frontend Developer"
+    - "Backend Developer"
+    - "SDE I"
+    - "Software Developer Intern"
+    - "Associate Data Scientist"
+    - "Data Analyst"
+    - "Data Engineer"
+    - "Machine Learning Engineer"
+    - "AI/ML Engineer"
+    - "AI Engineer"
+    - "Associate AI Engineer"
+    - "Generative AI Engineer"
+    - "LLM Engineer"
+    - "AML Engineer"
+
+filters:
+  # Search remote jobs available to candidates residing in India (Priority 2)
+  remote_only: false
+  include_remote: true
+
+  # Posting age in hours (e.g. 72 for past 3 days; null for all)
+  hours_old: 72
+
+  # Candidate experience priority (freshers, 0-1 yr, up to 2 yrs)
+  fresher_only: false
+  max_experience_years: 2
+
+  # Strict 0-100 relevance score threshold (save & report jobs scoring >= 70)
+  min_relevance_score: 70
+
+pacing:
+  # Polite delay between query requests in seconds to avoid rate limiting
+  delay_between_queries: 2.5
+  max_retries: 3
+
+output:
+  directory: "output"
+  csv_file: "jobs.csv"
+  db_file: "jobs.db"
+  log_level: "INFO"
