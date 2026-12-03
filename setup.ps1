@@ -21,6 +21,13 @@ python -m pip install -r requirements.txt
 Write-Host "[3/3] Installing package in editable mode..." -ForegroundColor Yellow
 python -m pip install -e . --no-build-isolation
 
+Write-Host "[4/4] Verifying core imports..." -ForegroundColor Yellow
+python -c "import flask, pypdf, yaml, pandas, pydantic, jobspy; print('Core dependencies verified.')"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[ERROR] Dependency verification failed." -ForegroundColor Red
+    exit 1
+}
+
 Write-Host "========================================================" -ForegroundColor Green
 Write-Host "  Setup completed successfully!" -ForegroundColor Green
 Write-Host "  Try running: python -m jobspy --help" -ForegroundColor Green

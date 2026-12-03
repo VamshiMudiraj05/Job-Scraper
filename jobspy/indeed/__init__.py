@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import json
+import time
 from urllib.parse import urlsplit
+
+from pydantic import ValidationError
 
 from jobspy.indeed.constant import (
     countries,
@@ -29,6 +32,7 @@ from jobspy.model import (
 )
 from jobspy.util import (
     RequestsRotating,
+    backoff_delay,
     check_status,
     create_session,
     description_fields,
@@ -38,6 +42,58 @@ from jobspy.util import (
 
 class Indeed(Scraper):
     api_url = "https://apis.indeed.com/graphql"
+
+    def _post_with_retry(
+        self, query: str, page: int, max_retries: int = 3
+    ) -> object | None:
+        for attempt in range(1, max_retries + 1):
+            try:
+                response = self.session.post(
+                    self.api_url,
+                    json={"query": query},
+                    timeout=15,
+                )
+                self.telemetry.last_status_code = response.status_code
+                if response.status_code in (403, 429):
+                    self.telemetry.rate_limited = True
+                    if response.status_code == 429 and attempt < max_retries:
+                        time.sleep(backoff_delay(attempt, base=2.5))
+                        continue
+                    self.fail(
+                        f"Indeed HTTP {response.status_code} (rate limited/blocked) at page {page}",
+                        status_category="partial"
+                        if self.telemetry.raw_records_collected > 0
+                        else "rate_limited",
+                    )
+                    return None
+                if response.status_code in (500, 502, 503, 504):
+                    if attempt < max_retries:
+                        time.sleep(backoff_delay(attempt, base=2.0))
+                        continue
+                    self.fail(
+                        f"Indeed server error HTTP {response.status_code}",
+                        status_category="partial"
+                        if self.telemetry.raw_records_collected > 0
+                        else "unavailable",
+                    )
+                    return None
+                check_status(response)
+                return response
+            except Exception as e:
+                if attempt < max_retries:
+                    self.log.warning(
+                        f"Indeed request error (attempt {attempt}/{max_retries}): {e}"
+                    )
+                    time.sleep(backoff_delay(attempt, base=2.0))
+                    continue
+                self.fail(
+                    str(e),
+                    status_category="partial"
+                    if self.telemetry.raw_records_collected > 0
+                    else "unavailable",
+                )
+                return None
+        return None
 
     def scrape(self, scraper_input: ScraperInput) -> list[JobPost]:
         self.scraper_input = scraper_input
@@ -63,13 +119,12 @@ class Indeed(Scraper):
 
         while len(job_list) < scraper_input.results_wanted:
             self.log.info(f"search page: {page}")
+            response = self._post_with_retry(self._build_query(filters, cursor), page)
+            if response is None:
+                break
+            self.telemetry.pages_retrieved += 1
             try:
-                response = self.session.post(
-                    self.api_url,
-                    json={"query": self._build_query(filters, cursor)},
-                )
-                check_status(response)
-                data = response.json()
+                data = response.json()  # type: ignore[attr-defined]
                 search = (data.get("data") or {}).get("jobSearch")
                 if not search:
                     raise ValueError(f"API error: {data.get('errors')}")
@@ -81,9 +136,13 @@ class Indeed(Scraper):
                 }
                 new_jobs = [job for key, job in jobs.items() if key not in seen]
                 seen.update(jobs)
+                self.telemetry.raw_records_collected += len(new_jobs)
                 cursor = job_search.nextCursor
-            except Exception as e:
-                self.fail(str(e))
+            except (ValidationError, ValueError, KeyError) as e:
+                self.fail(
+                    f"Indeed GraphQL parsing failed: {e}",
+                    status_category="partial" if job_list else "extraction_failed",
+                )
                 break
 
             for job in new_jobs[skip:]:
@@ -171,6 +230,13 @@ class Indeed(Scraper):
         apply_url = job.viewJobUrl
         if apply_url and f".{urlsplit(apply_url).hostname}".endswith(".indeed.com"):
             apply_url = None
+        attr_keys = {attr.key for attr in job.attributes if attr.key}
+        remote_flag = is_job_remote(job.attributes)
+        work_mode = (
+            "Remote"
+            if remote_flag
+            else ("Hybrid" if hybrid_key in attr_keys else "Work from office")
+        )
         return JobPost(
             id=f"in-{job.key}",
             title=job.title,
@@ -187,7 +253,8 @@ class Indeed(Scraper):
             date_posted=utc_date(job.dateOnIndeed / 1000),
             job_url=f"{self.base_url}/viewjob?jk={job.key}",
             job_url_direct=apply_url,
-            is_remote=is_job_remote(job.attributes),
+            is_remote=remote_flag,
+            work_from_home_type=work_mode,
             company_addresses=employer.addresses[0] if employer.addresses else None,
             company_industry=(
                 employer.industry.replace("Iv1", "").replace("_", " ").title().strip()

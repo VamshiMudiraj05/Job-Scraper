@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
 
@@ -291,15 +292,39 @@ class ScraperInput(BaseModel):
         return self
 
 
+@dataclass
+class ScrapeTelemetry:
+    status_category: str = "ok"
+    pages_retrieved: int = 0
+    raw_records_collected: int = 0
+    valid_records_extracted: int = 0
+    rate_limited: bool = False
+    auth_required: bool = False
+    extraction_failed: bool = False
+    last_status_code: int | None = None
+    duration_seconds: float = 0.0
+    missing_fields: dict[str, int] = field(default_factory=dict)
+    error_message: str | None = None
+
+
 class Scraper(ABC):
     def __init__(self) -> None:
         self.log = logging.getLogger(type(self).__module__)
         self.error: str | None = None
         self.warnings: list[str] = []
+        self.telemetry = ScrapeTelemetry()
 
-    def fail(self, message: str) -> None:
+    def fail(self, message: str, status_category: str = "unavailable") -> None:
         self.log.error(message)
         self.error = message
+        self.telemetry.status_category = status_category
+        self.telemetry.error_message = message
+        if status_category == "rate_limited":
+            self.telemetry.rate_limited = True
+        elif status_category == "auth_required":
+            self.telemetry.auth_required = True
+        elif status_category == "extraction_failed":
+            self.telemetry.extraction_failed = True
 
     def warn(self, message: str) -> None:
         self.log.warning(message)

@@ -4,8 +4,8 @@ build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "job-scraper"
-version = "1.4.1"
-description = "Job Scraper: LinkedIn-first job discovery tool for Hyderabad & India (Software, Data & AI)"
+version = "2.0.0"
+description = "Job Scraper: Intelligent multi-platform job discovery, matching, and application management system for India"
 authors = [
     { name = "Vamshi Mudiraj", email = "vmudiraj330@gmail.com" },
 ]
@@ -24,11 +24,14 @@ dependencies = [
     "curl_cffi>=0.16.2",
     "markdownify>=1.1.0",
     "pyyaml>=6.0",
+    "flask>=3.0.0",
+    "pypdf>=4.0.0",
 ]
 dynamic = ["classifiers"]
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.3.0"]
+docx = ["python-docx>=1.1.0"]
 
 [project.scripts]
 jobspy = "jobspy.cli:main"
@@ -41,7 +44,13 @@ Issues = "https://github.com/VamshiMudiraj05/Job-Scraper/issues"
 Documentation = "https://github.com/VamshiMudiraj05/Job-Scraper#readme"
 
 [tool.poetry]
-packages = [{ include = "jobspy" }]
+packages = [
+    { include = "jobspy" },
+    { include = "services" },
+    { include = "web" },
+    { include = "evaluation" },
+    { include = "migrations" },
+]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
@@ -71,7 +80,7 @@ select = ["E4", "E7", "E9", "F", "I", "B"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["jobspy"]
+files = ["jobspy", "services", "web", "evaluation", "migrations"]
 ignore_missing_imports = true
 follow_imports = "silent"
 disallow_untyped_defs = false

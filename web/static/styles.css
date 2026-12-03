@@ -1,0 +1,108 @@
+:root {
+  --bg: #f6f4f0;
+  --surface: #ffffff;
+  --surface-alt: #faf8f5;
+  --ink: #161616;
+  --muted: #5c5752;
+  --border: #dcd6ce;
+  --accent: #e04f16;
+  --accent-dark: #c2410c;
+  --accent-soft: #fff1eb;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.nav-tab {
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  background-color: #ebe6df;
+  color: var(--ink);
+}
+
+.nav-tab.active {
+  background-color: var(--ink);
+  color: #ffffff;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+  border: 1px solid var(--accent-dark);
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-dark);
+}
+
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface-alt);
+  border-color: #b8b0a5;
+}
+
+.input-field {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.input-field:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.badge-linkedin { background: #e8f1fb; color: #0a66c2; }
+.badge-naukri { background: #eef2ff; color: #3730a3; }
+.badge-indeed { background: #eff6ff; color: #1d4ed8; }
+.badge-eligible { background: #dcfce7; color: #166534; }
+.badge-likely { background: #d1fae5; color: #065f46; }
+.badge-review { background: #fef3c7; color: #92400e; }
+.badge-ineligible { background: #fee2e2; color: #991b1b; }

@@ -1,0 +1,443 @@
+{
+  "name": "India Fresher & Entry-Level Multi-Platform Benchmark (Sample Fixture)",
+  "dataset_type": "labelled_offline_fixture",
+  "limitations": "Curated 18-listing offline benchmark across LinkedIn, Naukri, and Indeed covering eligibility edge cases, false positives, and cross-board deduplication. Expand with live verified listings via evaluation/datasets/ for 100/platform scale.",
+  "listings": [
+    {
+      "site": "linkedin",
+      "raw": {
+        "id": "li-eval-1",
+        "site": "linkedin",
+        "job_url": "https://www.linkedin.com/jobs/view/9001?refId=abc",
+        "title": "Associate Software Engineer",
+        "company": "Infosys",
+        "location": "Hyderabad, Telangana, India",
+        "date_posted": "Today",
+        "description": "Freshers can apply. Core Java, Spring Boot, REST APIs, MySQL, and Git required."
+      },
+      "expected": {
+        "title": "Associate Software Engineer",
+        "company": "Infosys",
+        "location": "Hyderabad, Telangana, India",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "linkedin",
+      "raw": {
+        "id": "li-eval-2",
+        "site": "linkedin",
+        "job_url": "https://www.linkedin.com/jobs/view/9002",
+        "title": "Java Backend Developer",
+        "company": "FinEdge Systems",
+        "location": "Hyderabad, Telangana, India",
+        "date_posted": "Yesterday",
+        "description": "Minimum 3 years of backend Java and Spring Boot microservices experience required."
+      },
+      "expected": {
+        "title": "Java Backend Developer",
+        "company": "FinEdge Systems",
+        "location": "Hyderabad, Telangana, India",
+        "min_experience_years": 3.0,
+        "eligibility_status": "not_eligible",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "linkedin",
+      "raw": {
+        "id": "li-eval-3",
+        "site": "linkedin",
+        "job_url": "https://www.linkedin.com/jobs/view/9003",
+        "title": "Sales Engineer",
+        "company": "CloudSales Corp",
+        "location": "Bengaluru, Karnataka, India",
+        "date_posted": "Today",
+        "description": "Pre-sales demos and enterprise client acquisition."
+      },
+      "expected": {
+        "title": "Sales Engineer",
+        "company": "CloudSales Corp",
+        "location": "Bengaluru, Karnataka, India",
+        "min_experience_years": null,
+        "eligibility_status": "needs_review",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "linkedin",
+      "raw": {
+        "id": "li-eval-4",
+        "site": "linkedin",
+        "job_url": "https://www.linkedin.com/jobs/view/9004",
+        "title": "Civil Engineer",
+        "company": "BuildWell Infra",
+        "location": "Hyderabad, Telangana, India",
+        "date_posted": "Today",
+        "description": "Site supervision and structural AutoCAD drafting."
+      },
+      "expected": {
+        "title": "Civil Engineer",
+        "company": "BuildWell Infra",
+        "location": "Hyderabad, Telangana, India",
+        "min_experience_years": null,
+        "eligibility_status": "needs_review",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "linkedin",
+      "raw": {
+        "id": "li-eval-5",
+        "site": "linkedin",
+        "job_url": "https://www.linkedin.com/jobs/view/9005",
+        "title": "AML Analyst",
+        "company": "Global Bank",
+        "location": "Hyderabad, Telangana, India",
+        "date_posted": "Today",
+        "description": "Anti-money laundering transaction monitoring, KYC due diligence, and BSA compliance."
+      },
+      "expected": {
+        "title": "AML Analyst",
+        "company": "Global Bank",
+        "location": "Hyderabad, Telangana, India",
+        "min_experience_years": null,
+        "eligibility_status": "needs_review",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "linkedin",
+      "raw": {
+        "id": "li-eval-6",
+        "site": "linkedin",
+        "job_url": "https://www.linkedin.com/jobs/view/9006",
+        "title": "Generative AI Engineer",
+        "company": "NeuralFlow AI",
+        "location": "Remote, India",
+        "is_remote": true,
+        "date_posted": "Today",
+        "description": "0-1 year experience with Python, Generative AI, AI Agents, and REST APIs. No prior experience required."
+      },
+      "expected": {
+        "title": "Generative AI Engineer",
+        "company": "NeuralFlow AI",
+        "location": "Remote, India",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "naukri",
+      "raw": {
+        "id": "nk-eval-1",
+        "site": "naukri",
+        "job_url": "https://www.naukri.com/job-listings-100001",
+        "title": "Graduate Engineer Trainee",
+        "company": "TechMahindra",
+        "location": "Hyderabad",
+        "experience_range": "0-1 Yrs",
+        "skills": "Java, Python, SQL, Git",
+        "date_posted": "Today",
+        "description": "Hiring 2025 freshers with Java, Python, MySQL, and Git."
+      },
+      "expected": {
+        "title": "Graduate Engineer Trainee",
+        "company": "TechMahindra",
+        "location": "Hyderabad",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "naukri",
+      "raw": {
+        "id": "nk-eval-2",
+        "site": "naukri",
+        "job_url": "https://www.naukri.com/job-listings-100002",
+        "title": "Junior Full Stack Developer",
+        "company": "Zeta Apps",
+        "location": "Bengaluru",
+        "experience_range": "0-2 Yrs",
+        "skills": "JavaScript, React.js, Node.js, MongoDB",
+        "date_posted": "Today",
+        "description": "Up to 2 years experience in React.js, JavaScript, REST APIs, and MongoDB."
+      },
+      "expected": {
+        "title": "Junior Full Stack Developer",
+        "company": "Zeta Apps",
+        "location": "Bengaluru",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "naukri",
+      "raw": {
+        "id": "nk-eval-3",
+        "site": "naukri",
+        "job_url": "https://www.naukri.com/job-listings-100003",
+        "title": "Senior Software Engineer",
+        "company": "EnterpriseSoft",
+        "location": "Hyderabad",
+        "experience_range": "5-8 Yrs",
+        "date_posted": "Today",
+        "description": "5+ years building distributed systems."
+      },
+      "expected": {
+        "title": "Senior Software Engineer",
+        "company": "EnterpriseSoft",
+        "location": "Hyderabad",
+        "min_experience_years": 5.0,
+        "eligibility_status": "not_eligible",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "naukri",
+      "raw": {
+        "id": "nk-eval-4",
+        "site": "naukri",
+        "job_url": "https://www.naukri.com/job-listings-100004",
+        "title": "Python Developer",
+        "company": "DataBridge",
+        "location": "Bengaluru",
+        "experience_range": "2+ Yrs",
+        "date_posted": "Today",
+        "description": "At least 2 years of professional experience in Python and REST APIs."
+      },
+      "expected": {
+        "title": "Python Developer",
+        "company": "DataBridge",
+        "location": "Bengaluru",
+        "min_experience_years": 2.0,
+        "eligibility_status": "not_eligible",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "naukri",
+      "raw": {
+        "id": "nk-eval-5",
+        "site": "naukri",
+        "job_url": "https://www.naukri.com/job-listings-100005",
+        "title": "Junior QA Engineer",
+        "company": "QualityWorks",
+        "location": "Hyderabad",
+        "experience_range": "0-1 Yrs",
+        "date_posted": "Today",
+        "description": "Manual and API testing with Postman, Java, Git."
+      },
+      "expected": {
+        "title": "Junior QA Engineer",
+        "company": "QualityWorks",
+        "location": "Hyderabad",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "naukri",
+      "raw": {
+        "id": "nk-eval-6",
+        "site": "naukri",
+        "job_url": "https://www.naukri.com/job-listings-100006",
+        "title": "Customer Support Executive",
+        "company": "CallServe India",
+        "location": "Hyderabad",
+        "experience_range": "0-2 Yrs",
+        "date_posted": "Today",
+        "description": "Inbound voice process customer care."
+      },
+      "expected": {
+        "title": "Customer Support Executive",
+        "company": "CallServe India",
+        "location": "Hyderabad",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "indeed",
+      "raw": {
+        "id": "in-eval-1",
+        "site": "indeed",
+        "job_url": "https://in.indeed.com/viewjob?jk=abc101",
+        "title": "SDE I",
+        "company": "CommerceStack",
+        "location": "Bengaluru, Karnataka, India",
+        "date_posted": "Today",
+        "description": "0-1 year experience preferred but not mandatory. Java, Spring Boot, MySQL, GitHub."
+      },
+      "expected": {
+        "title": "SDE I",
+        "company": "CommerceStack",
+        "location": "Bengaluru, Karnataka, India",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "indeed",
+      "raw": {
+        "id": "in-eval-2",
+        "site": "indeed",
+        "job_url": "https://in.indeed.com/viewjob?jk=abc102",
+        "title": "AI Agent Developer",
+        "company": "AutomateIQ",
+        "location": "Remote, India",
+        "is_remote": true,
+        "date_posted": "Today",
+        "description": "Build AI Agents and Workflow Automation pipelines with Python, Generative AI, REST APIs."
+      },
+      "expected": {
+        "title": "AI Agent Developer",
+        "company": "AutomateIQ",
+        "location": "Remote, India",
+        "min_experience_years": null,
+        "eligibility_status": "needs_review",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "indeed",
+      "raw": {
+        "id": "in-eval-3",
+        "site": "indeed",
+        "job_url": "https://in.indeed.com/viewjob?jk=abc103",
+        "title": "Data Analyst Intern",
+        "company": "InsightGrid",
+        "location": "Hyderabad, Telangana, India",
+        "job_type": "internship",
+        "date_posted": "Today",
+        "description": "Internship working with Python, MySQL, and data dashboards."
+      },
+      "expected": {
+        "title": "Data Analyst Intern",
+        "company": "InsightGrid",
+        "location": "Hyderabad, Telangana, India",
+        "min_experience_years": 0.0,
+        "eligibility_status": "eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "indeed",
+      "raw": {
+        "id": "in-eval-4",
+        "site": "indeed",
+        "job_url": "https://in.indeed.com/viewjob?jk=abc104",
+        "title": "Principal Software Architect",
+        "company": "ScaleSys",
+        "location": "Bengaluru, Karnataka, India",
+        "date_posted": "Today",
+        "description": "10+ years leading cloud architecture."
+      },
+      "expected": {
+        "title": "Principal Software Architect",
+        "company": "ScaleSys",
+        "location": "Bengaluru, Karnataka, India",
+        "min_experience_years": 10.0,
+        "eligibility_status": "not_eligible",
+        "should_recommend": false
+      }
+    },
+    {
+      "site": "indeed",
+      "raw": {
+        "id": "in-eval-5",
+        "site": "indeed",
+        "job_url": "https://in.indeed.com/viewjob?jk=abc105",
+        "title": "Spring Boot Developer",
+        "company": "PayFlow India",
+        "location": "Hyderabad, Telangana, India",
+        "date_posted": "Today",
+        "description": "1-2 years experience preferred but not mandatory. Java, Spring Boot, REST APIs, MySQL."
+      },
+      "expected": {
+        "title": "Spring Boot Developer",
+        "company": "PayFlow India",
+        "location": "Hyderabad, Telangana, India",
+        "min_experience_years": 1.0,
+        "eligibility_status": "likely_eligible",
+        "should_recommend": true
+      }
+    },
+    {
+      "site": "indeed",
+      "raw": {
+        "id": "in-eval-6",
+        "site": "indeed",
+        "job_url": "https://in.indeed.com/viewjob?jk=abc106",
+        "title": "Software Engineer",
+        "company": "GlobalTech US",
+        "location": "San Francisco, CA, USA",
+        "date_posted": "Today",
+        "description": "Java, Python, React.js."
+      },
+      "expected": {
+        "title": "Software Engineer",
+        "company": "GlobalTech US",
+        "location": "San Francisco, CA, USA",
+        "min_experience_years": null,
+        "eligibility_status": "needs_review",
+        "should_recommend": false
+      }
+    }
+  ],
+  "duplicate_pairs": [
+    {
+      "job_a": {
+        "title": "Associate Software Engineer",
+        "company": "Example Technologies Pvt Ltd",
+        "location": "Hyderabad, Telangana, India",
+        "requisition_id": null
+      },
+      "job_b": {
+        "title": "Entry-Level Software Engineer",
+        "company": "Example Technologies",
+        "location": "Hyderabad",
+        "requisition_id": null
+      },
+      "is_duplicate": false
+    },
+    {
+      "job_a": {
+        "title": "SDE I",
+        "company": "Acme India",
+        "location": "Bengaluru, Karnataka, India",
+        "requisition_id": "REQ-401"
+      },
+      "job_b": {
+        "title": "Software Development Engineer I",
+        "company": "Acme India",
+        "location": "Bangalore",
+        "requisition_id": "REQ-401"
+      },
+      "is_duplicate": true
+    },
+    {
+      "job_a": {
+        "title": "Java Backend Developer",
+        "company": "FinCorp",
+        "location": "Hyderabad",
+        "requisition_id": "REQ-100"
+      },
+      "job_b": {
+        "title": "Backend Java Developer",
+        "company": "FinCorp",
+        "location": "Hyderabad",
+        "requisition_id": "REQ-205"
+      },
+      "is_duplicate": false
+    }
+  ]
+}

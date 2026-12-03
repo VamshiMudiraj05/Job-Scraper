@@ -20,6 +20,10 @@ from jobspy.records import (
     save,
     save_path,
 )
+from jobspy.storage import JobDatabase
+from services.application_service import ApplicationService
+from services.platform_health_service import PlatformHealthService
+from services.search_service import SearchManager
 
 try:
     pkg_version = version("python-jobspy")
@@ -215,6 +219,113 @@ def get_job_details(
     return result(DetailsResult(jobs=jobs, not_found=missing))
 
 
+def search_saved_jobs(
+    status: Annotated[
+        str, Field(description="Application status filter (default 'saved').")
+    ] = "saved",
+    db_path: Annotated[
+        str, Field(description="Path to SQLite database.")
+    ] = "output/jobs.db",
+) -> CallToolResult:
+    """Return shortlisted/saved jobs from the persistent application tracker."""
+    apps = ApplicationService(db_path)
+    items = apps.list_applications(status=status)
+    payload = {"status_filter": status, "count": len(items), "jobs": items[:50]}
+    return CallToolResult(
+        content=[TextContent(type="text", text=dumps(payload))],
+        structured_content=payload,
+    )
+
+
+def get_matching_explanation(
+    job_id: Annotated[str, Field(description="Internal job ID in SQLite.")],
+    db_path: Annotated[
+        str, Field(description="Path to SQLite database.")
+    ] = "output/jobs.db",
+) -> CallToolResult:
+    """Return full score breakdown, matching/missing skills, and eligibility explanation for a stored job."""
+    db = JobDatabase(db_path)
+    job = db.get_job_by_id(job_id)
+    if not job:
+        raise ToolError(f"Job '{job_id}' was not found in {db_path}")
+    import json
+
+    breakdown = {}
+    if job.get("score_breakdown"):
+        try:
+            breakdown = json.loads(str(job["score_breakdown"]))
+        except Exception:
+            breakdown = {}
+    payload = {
+        "id": job["id"],
+        "title": job["title"],
+        "company": job.get("company"),
+        "relevance_score": job.get("relevance_score"),
+        "eligibility_status": job.get("eligibility_status"),
+        "eligibility_explanation": job.get("eligibility_explanation"),
+        "score_breakdown": breakdown,
+    }
+    return CallToolResult(
+        content=[TextContent(type="text", text=dumps(payload))],
+        structured_content=payload,
+    )
+
+
+def get_application_status(
+    job_id: Annotated[
+        str | None, Field(description="Optional job ID; omit for summary stats.")
+    ] = None,
+    db_path: Annotated[
+        str, Field(description="Path to SQLite database.")
+    ] = "output/jobs.db",
+) -> CallToolResult:
+    """Retrieve persistent application tracking status for a job or overall summary stats."""
+    apps = ApplicationService(db_path)
+    payload = (
+        {"job_id": job_id, "application": apps.get_application(job_id)}
+        if job_id
+        else {"stats": apps.get_stats()}
+    )
+    return CallToolResult(
+        content=[TextContent(type="text", text=dumps(payload))],
+        structured_content=payload,
+    )
+
+
+def get_search_run_status(
+    run_id: Annotated[
+        str | None,
+        Field(description="Optional search run ID; omit to list recent runs."),
+    ] = None,
+    db_path: Annotated[
+        str, Field(description="Path to SQLite database.")
+    ] = "output/jobs.db",
+) -> CallToolResult:
+    """Retrieve background search run progress or recent search runs."""
+    mgr = SearchManager(db_path)
+    payload = (
+        {"run": mgr.get_run(run_id)} if run_id else {"runs": mgr.list_runs(limit=10)}
+    )
+    return CallToolResult(
+        content=[TextContent(type="text", text=dumps(payload))],
+        structured_content=payload,
+    )
+
+
+def get_platform_health(
+    db_path: Annotated[
+        str, Field(description="Path to SQLite database.")
+    ] = "output/jobs.db",
+) -> CallToolResult:
+    """Retrieve reliability, parsing error, and rate-limit summary per platform."""
+    health = PlatformHealthService(db_path)
+    payload = health.get_health_summary()
+    return CallToolResult(
+        content=[TextContent(type="text", text=dumps(payload))],
+        structured_content=payload,
+    )
+
+
 def server() -> MCPServer:
     app = MCPServer("jobspy", instructions=INSTRUCTIONS, version=pkg_version)
     app.add_tool(
@@ -224,6 +335,36 @@ def server() -> MCPServer:
         get_job_details,
         title="Get job details",
         description=inspect.getdoc(get_job_details),
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    app.add_tool(
+        search_saved_jobs,
+        title="Search saved jobs",
+        description=inspect.getdoc(search_saved_jobs),
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    app.add_tool(
+        get_matching_explanation,
+        title="Get matching explanation",
+        description=inspect.getdoc(get_matching_explanation),
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    app.add_tool(
+        get_application_status,
+        title="Get application status",
+        description=inspect.getdoc(get_application_status),
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    app.add_tool(
+        get_search_run_status,
+        title="Get search run status",
+        description=inspect.getdoc(get_search_run_status),
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    app.add_tool(
+        get_platform_health,
+        title="Get platform health",
+        description=inspect.getdoc(get_platform_health),
         annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
     )
     return app

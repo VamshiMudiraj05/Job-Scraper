@@ -1,135 +1,290 @@
 # ==============================================================================
-# JobSpy India Configuration: Entry-Level Software, Data & AI Discovery
-# Target Location Priority: 1. Hyderabad | 2. Remote (India) | 3. Bengaluru
+# Job Scraper India — Centralized Application Configuration & Defaults
+# Target Location Priority: 1. Hyderabad | 2. Bengaluru | 3. Remote (India)
 # ==============================================================================
 
 sources:
   enabled:
-    - linkedin    # Primary source
-    - naukri      # Secondary source (India's premier portal)
-    - indeed      # Secondary source (Configured for in.indeed.com)
+    - linkedin
+    - naukri
+    - indeed
   primary: linkedin
 
 search:
   country: india
   default_location: "Hyderabad, Telangana, India"
   results_per_query: 15
-  fetch_description: false  # Set true to fetch full markdown job descriptions
+  fetch_description: false
 
-  # Target Indian locations prioritized
   locations:
-    - "Hyderabad, Telangana, India"     # Priority 1
-    - "Bengaluru, Karnataka, India"     # Priority 3
-    - "Pune, Maharashtra, India"        # Priority 4
+    - "Hyderabad, Telangana, India"
+    - "Bengaluru, Karnataka, India"
+    - "Remote, India"
+    - "Pune, Maharashtra, India"
 
-  # Target Job Roles & Categories (Software, Data, AI exclusively)
+  # Centralized configurable categories & roles (consumed by CLI, backend & UI)
   categories:
-    software_development:
-      - "Software Engineer"
-      - "Associate Software Engineer"
-      - "Software Developer"
-      - "Associate Software Developer"
-      - "Junior Software Engineer"
-      - "Graduate Software Engineer"
-      - "Entry-Level Software Engineer"
-      - "Full Stack Developer"
-      - "Python Full Stack Developer"
-      - "Java Full Stack Developer"
-      - "Front-End Developer"
-      - "Back-End Developer"
-      - "Java Developer"
-      - "Python Developer"
-      - "Backend Engineer"
-      - "Frontend Engineer"
-      - "Web Developer"
-      - "Application Developer"
-      - "Software Development Engineer"
-      - "SDE I"
-      - "Application Engineer"
-      - "Software Engineer Intern"
-      - "Full Stack Developer Intern"
-      - "Front-End Developer Intern"
-      - "Back-End Developer Intern"
-      - "Java Developer Intern"
-      - "Python Developer Intern"
+    java_development:
+      label: "Java Development"
+      track: "development"
+      roles:
+        - "Java Developer"
+        - "Junior Java Developer"
+        - "Java Backend Developer"
+        - "Java Full Stack Developer"
+        - "Spring Boot Developer"
+        - "Associate Java Developer"
+        - "Java Developer Intern"
 
-    data_science_and_engineering:
-      - "Data Scientist"
-      - "Associate Data Scientist"
-      - "Junior Data Scientist"
-      - "Data Analyst"
-      - "Associate Data Analyst"
-      - "Junior Data Analyst"
-      - "Business Data Analyst"
-      - "Data Engineer"
-      - "Associate Data Engineer"
-      - "Junior Data Engineer"
-      - "Big Data Engineer"
-      - "Analytics Engineer"
-      - "Machine Learning Engineer"
-      - "AI/ML Engineer"
-      - "Junior Machine Learning Engineer"
-      - "Data Science Intern"
-      - "Data Analyst Intern"
-      - "Data Engineer Intern"
-      - "Machine Learning Intern"
+    software_engineering:
+      label: "Software Engineering"
+      track: "development"
+      roles:
+        - "Software Engineer"
+        - "Software Developer"
+        - "Associate Software Engineer"
+        - "Junior Software Engineer"
+        - "Software Development Engineer"
+        - "SDE I"
+        - "Associate Software Developer"
+        - "Application Developer"
+        - "Application Engineer"
+        - "Graduate Software Engineer"
+        - "Entry-Level Software Engineer"
+        - "Software Engineer Intern"
+
+    full_stack_development:
+      label: "Full Stack Development"
+      track: "development"
+      roles:
+        - "Full Stack Developer"
+        - "Junior Full Stack Developer"
+        - "MERN Stack Developer"
+        - "Full Stack Engineer"
+        - "Python Full Stack Developer"
+        - "Full Stack Developer Intern"
+
+    backend_development:
+      label: "Backend Development"
+      track: "development"
+      roles:
+        - "Backend Developer"
+        - "Backend Engineer"
+        - "Junior Backend Developer"
+        - "API Developer"
+        - "Node.js Developer"
+        - "Back-End Developer"
+        - "Back-End Developer Intern"
+
+    frontend_development:
+      label: "Frontend Development"
+      track: "development"
+      roles:
+        - "Frontend Developer"
+        - "React Developer"
+        - "Junior Frontend Developer"
+        - "UI Developer"
+        - "Web Developer"
+        - "Front-End Developer"
+        - "Frontend Engineer"
+        - "Front-End Developer Intern"
+
+    python_development:
+      label: "Python Development"
+      track: "development"
+      roles:
+        - "Python Developer"
+        - "Junior Python Developer"
+        - "Python Backend Developer"
+        - "Python Developer Intern"
 
     artificial_intelligence:
-      - "AI Engineer"
-      - "Associate AI Engineer"
-      - "Junior AI Engineer"
-      - "Generative AI Engineer"
-      - "AI Application Developer"
-      - "AI Software Engineer"
-      - "Applied AI Engineer"
-      - "LLM Engineer"
-      - "AI Agent Engineer"
-      - "NLP Engineer"
-      - "Deep Learning Engineer"
-      - "MLOps Engineer"
-      - "AML Engineer"
-      - "Associate AML Engineer"
-      - "Junior AML Engineer"
+      label: "Artificial Intelligence"
+      track: "data"
+      roles:
+        - "AI Engineer"
+        - "Junior AI Engineer"
+        - "Associate AI Engineer"
+        - "AI Developer"
+        - "Generative AI Engineer"
+        - "AI Agent Developer"
+        - "AI Agent Engineer"
+        - "LLM Engineer"
+        - "Applied AI Engineer"
+        - "AI Application Developer"
+        - "AI Software Engineer"
+        - "NLP Engineer"
+        - "Deep Learning Engineer"
+        - "MLOps Engineer"
 
-  # Active search terms list combined from target categories
+    machine_learning_and_data_science:
+      label: "Machine Learning and Data Science"
+      track: "data"
+      roles:
+        - "Machine Learning Engineer"
+        - "Junior ML Engineer"
+        - "Junior Machine Learning Engineer"
+        - "AI/ML Engineer"
+        - "Data Scientist"
+        - "Associate Data Scientist"
+        - "Junior Data Scientist"
+        - "Data Science Associate"
+        - "Data Engineer"
+        - "Associate Data Engineer"
+        - "Junior Data Engineer"
+        - "Big Data Engineer"
+        - "Analytics Engineer"
+        - "AML Engineer"
+        - "Associate AML Engineer"
+        - "Data Science Intern"
+        - "Data Engineer Intern"
+        - "Machine Learning Intern"
+
+    data_analytics:
+      label: "Data Analytics"
+      track: "data"
+      roles:
+        - "Data Analyst"
+        - "Junior Data Analyst"
+        - "Associate Data Analyst"
+        - "Business Data Analyst"
+        - "Business Intelligence Analyst"
+        - "Analytics Associate"
+        - "Data Analyst Intern"
+
+    graduate_and_trainee_roles:
+      label: "Graduate and Trainee Roles"
+      track: "development"
+      roles:
+        - "Graduate Engineer Trainee"
+        - "Software Engineer Trainee"
+        - "Engineer Trainee"
+        - "Programmer Analyst Trainee"
+        - "Graduate Software Engineer"
+        - "Technical Trainee"
+
+    software_testing:
+      label: "Software Testing"
+      track: "development"
+      roles:
+        - "Software Test Engineer"
+        - "QA Engineer"
+        - "Junior QA Engineer"
+        - "Associate Test Engineer"
+        - "Software Testing Engineer"
+
+  # Active default terms list for CLI `--discover`
   terms:
     - "Associate Software Engineer"
     - "Software Engineer"
     - "Java Developer"
+    - "Spring Boot Developer"
     - "Python Developer"
     - "Full Stack Developer"
-    - "Frontend Developer"
+    - "React Developer"
     - "Backend Developer"
     - "SDE I"
-    - "Software Developer Intern"
-    - "Associate Data Scientist"
-    - "Data Analyst"
-    - "Data Engineer"
-    - "Machine Learning Engineer"
-    - "AI/ML Engineer"
+    - "Graduate Engineer Trainee"
+    - "Software Engineer Intern"
     - "AI Engineer"
-    - "Associate AI Engineer"
     - "Generative AI Engineer"
     - "LLM Engineer"
-    - "AML Engineer"
+    - "Machine Learning Engineer"
+    - "Data Scientist"
+    - "Data Analyst"
+    - "QA Engineer"
 
 filters:
-  # Search remote jobs available to candidates residing in India (Priority 2)
   remote_only: false
   include_remote: true
-
-  # Posting age in hours (e.g. 72 for past 3 days; null for all)
-  hours_old: 72
-
-  # Candidate experience priority (freshers, 0-1 yr, up to 2 yrs)
+  hours_old: 24
   fresher_only: false
-  max_experience_years: 2
-
-  # Strict 0-100 relevance score threshold (save & report jobs scoring >= 70)
+  max_experience_years: 1
   min_relevance_score: 70
 
+default_profile:
+  name: ""
+  email: ""
+  experience_years: 0.5
+  experience_label: "Fresher / 0-1 year"
+  graduation_year: null
+  skills:
+    - "Java"
+    - "Spring Boot"
+    - "Python"
+    - "JavaScript"
+    - "React.js"
+    - "REST APIs"
+    - "MySQL"
+    - "MongoDB"
+    - "Git"
+    - "GitHub"
+    - "Generative AI"
+    - "AI Agents"
+    - "Workflow Automation"
+
+default_preferences:
+  preferred_categories:
+    - "java_development"
+    - "software_engineering"
+    - "full_stack_development"
+    - "backend_development"
+    - "frontend_development"
+    - "python_development"
+    - "artificial_intelligence"
+    - "machine_learning_and_data_science"
+    - "data_analytics"
+    - "graduate_and_trainee_roles"
+    - "software_testing"
+  target_roles:
+    - "Java Developer"
+    - "Software Engineer"
+    - "Associate Software Engineer"
+    - "Full Stack Developer"
+    - "Backend Developer"
+    - "Python Developer"
+    - "AI Engineer"
+    - "Generative AI Engineer"
+    - "Data Analyst"
+    - "Graduate Engineer Trainee"
+  preferred_locations:
+    - "Hyderabad"
+    - "Bengaluru"
+    - "Remote (India)"
+  remote_preference: "include_remote"
+  employment_types:
+    - "fulltime"
+    - "internship"
+  expected_salary: ""
+  min_matching_score: 70
+  default_freshness_hours: 24
+  enabled_platforms:
+    - "linkedin"
+    - "naukri"
+    - "indeed"
+  excluded_companies: []
+  excluded_titles:
+    - "Senior Software Engineer"
+    - "Lead Developer"
+    - "Principal Engineer"
+    - "Staff Engineer"
+    - "Engineering Manager"
+    - "Software Architect"
+  excluded_keywords:
+    - "sales"
+    - "bpo"
+    - "telecaller"
+    - "customer support"
+
+matching_weights:
+  title_relevance: 25
+  experience_compatibility: 25
+  technical_skills: 25
+  location_compatibility: 10
+  description_relevance: 10
+  freshness: 5
+
 pacing:
-  # Polite delay between query requests in seconds to avoid rate limiting
   delay_between_queries: 2.5
   max_retries: 3
 
@@ -138,3 +293,19 @@ output:
   csv_file: "jobs.csv"
   db_file: "jobs.db"
   log_level: "INFO"
+
+scheduling:
+  enabled: false
+  frequency: "daily"
+  run_time: "09:00"
+  email_enabled: false
+  smtp_host: ""
+  smtp_port: 587
+  smtp_user: ""
+  recipient_email: ""
+
+integration:
+  naukri_agent:
+    api_version: "v1"
+    auto_submit_enabled: false
+    require_explicit_user_confirmation: true

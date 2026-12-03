@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import time
 import warnings
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 from typing import get_args
@@ -102,12 +104,28 @@ def scrape_jobs(
 
     def scrape_site(site: Site) -> tuple[str, Scraper, list[JobPost]]:
         scraper = SCRAPER_MAPPING[site]()
+        started = time.monotonic()
         try:
             scraped_data = scraper.scrape(scraper_input)
             scraper.log.info("finished scraping")
         except Exception as e:
-            scraper.fail(f"Uncaught scraping error: {e}")
+            scraper.fail(f"Uncaught scraping error: {e}", status_category="unavailable")
             scraped_data = []
+        scraper.telemetry.duration_seconds = round(time.monotonic() - started, 3)
+        scraper.telemetry.valid_records_extracted = len(scraped_data)
+        if (
+            not scraped_data
+            and scraper.error is None
+            and scraper.telemetry.status_category == "ok"
+        ):
+            scraper.telemetry.status_category = "no_jobs"
+        scraper.telemetry.missing_fields = {
+            "company": sum(1 for j in scraped_data if not j.company),
+            "location": sum(1 for j in scraped_data if not j.location),
+            "date_posted": sum(1 for j in scraped_data if not j.date_posted),
+            "description": sum(1 for j in scraped_data if not j.description),
+            "experience_range": sum(1 for j in scraped_data if not j.experience_range),
+        }
         return site.value, scraper, scraped_data
 
     with ThreadPoolExecutor() as executor:
@@ -135,5 +153,6 @@ def scrape_jobs(
     jobs_df.attrs = {
         "errors": {site: s.error for site, s, _ in results if s.error},
         "warnings": {site: s.warnings for site, s, _ in results if s.warnings},
+        "telemetry": {site: asdict(s.telemetry) for site, s, _ in results},
     }
     return jobs_df

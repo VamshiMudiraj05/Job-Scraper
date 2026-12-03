@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Scraper India — Discovery & Application Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-[#dcd6ce] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-[#e04f16] text-white flex items-center justify-center font-bold text-sm">JS</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base tracking-tight">Job Scraper India</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#faf8f5] border border-[#dcd6ce]">v2.0</span>
+            </div>
+            <p class="text-[11px] text-[#5c5752]">Multi-Platform Discovery, Eligibility & Application Manager</p>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0" id="mainNav">
+          <button onclick="switchPage('dashboard')" data-page="dashboard" class="nav-tab active">Dashboard</button>
+          <button onclick="switchPage('discover')" data-page="discover" class="nav-tab">Discover Jobs</button>
+          <button onclick="switchPage('saved')" data-page="saved" class="nav-tab">Saved Jobs</button>
+          <button onclick="switchPage('tracker')" data-page="tracker" class="nav-tab">Application Tracker</button>
+          <button onclick="switchPage('profile')" data-page="profile" class="nav-tab">Profile & Resume</button>
+          <button onclick="switchPage('health')" data-page="health" class="nav-tab">Platform Health</button>
+          <button onclick="switchPage('accuracy')" data-page="accuracy" class="nav-tab">Accuracy Reports</button>
+          <button onclick="switchPage('settings')" data-page="settings" class="nav-tab">Settings</button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a href="/api/export-csv" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i><span>Export CSV</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Persistent Interactive Live Search Console -->
+  <div id="liveRunBanner" class="bg-[#fff1eb] border-b border-[#f5c2ad] hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3 flex-grow">
+          <i id="liveRunSpinner" class="fa-solid fa-spinner animate-spin text-[#e04f16] mt-1"></i>
+          <div class="w-full">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm" id="liveRunTitle">Search Run In Progress</span>
+              <span class="badge bg-white border border-[#dcd6ce]" id="liveRunStatusBadge">running</span>
+              <span class="badge bg-[#161616] text-white" id="liveRunStageBadge">querying</span>
+              <span class="text-xs font-mono text-[#5c5752]" id="liveRunElapsed">0.0s</span>
+            </div>
+            <p class="text-xs text-[#5c5752] mt-0.5 font-medium" id="liveRunDetail">Initializing...</p>
+
+            <!-- Live Metrics Strip -->
+            <div class="flex flex-wrap gap-3 mt-1.5 text-[11px] font-semibold text-[#161616]">
+              <span id="liveMetricTasks">Tasks: 0/0</span>
+              <span id="liveMetricPages">Pages: 0</span>
+              <span id="liveMetricRaw">Discovered: 0</span>
+              <span id="liveMetricValid">Valid: 0</span>
+              <span id="liveMetricDups">Duplicates: 0</span>
+              <span id="liveMetricInelig">Ineligible: 0</span>
+              <span id="liveMetricRelevant" class="text-[#166534]">Relevant Stored: 0</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 mt-2">
+              <div class="w-full max-w-md bg-white rounded-full h-2 border border-[#dcd6ce] overflow-hidden">
+                <div id="liveRunProgressBar" class="bg-[#e04f16] h-full transition-all" style="width: 0%"></div>
+              </div>
+              <div id="livePlatformPills" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            </div>
+
+            <div id="liveRunWarnings" class="text-[11px] text-[#92400e] mt-1.5 hidden"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="btnToggleRunDetails" onclick="toggleRunConsoleDetails()" class="btn-secondary px-3 py-1.5 text-xs">
+            Hide Live Feed
+          </button>
+          <button id="btnCancelActiveRun" onclick="cancelActiveRun()" class="btn-secondary px-3 py-1.5 text-xs text-[#991b1b]">
+            <i class="fa-solid fa-stop mr-1"></i>Cancel Run
+          </button>
+          <button id="btnDismissBanner" onclick="dismissRunBanner()" class="btn-secondary px-2.5 py-1.5 text-xs hidden">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Expandable Interactive Console Body -->
+      <div id="liveRunConsoleBody" class="bg-white border border-[#dcd6ce] rounded-lg p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece7e0] pb-2">
+          <div class="flex gap-1.5 text-xs">
+            <button onclick="switchRunConsoleTab('log')" id="consoleTabBtnLog" class="px-2.5 py-1 rounded font-semibold bg-[#161616] text-white">Live Activity Log</button>
+            <button onclick="switchRunConsoleTab('tasks')" id="consoleTabBtnTasks" class="px-2.5 py-1 rounded font-semibold text-[#5c5752]">Completed Queries (<span id="consoleTasksCount">0</span>)</button>
+            <button onclick="switchRunConsoleTab('matches')" id="consoleTabBtnMatches" class="px-2.5 py-1 rounded font-semibold text-[#5c5752]">Newly Matched Jobs (<span id="consoleMatchesCount">0</span>)</button>
+          </div>
+          <span class="text-[11px] text-[#5c5752]">Streaming real-time updates</span>
+        </div>
+
+        <div id="consoleTabLog" class="bg-[#161616] text-[#f6f4f0] font-mono text-[11px] rounded p-2.5 h-36 overflow-y-auto space-y-1"></div>
+
+        <div id="consoleTabTasks" class="max-h-40 overflow-y-auto hidden">
+          <table class="w-full text-[11px] text-left">
+            <thead class="border-b border-[#dcd6ce] text-[#5c5752]">
+              <tr>
+                <th class="py-1 pr-2">Role &amp; Location</th>
+                <th class="py-1 pr-2">Status</th>
+                <th class="py-1 pr-2">Raw</th>
+                <th class="py-1 pr-2">Dups</th>
+                <th class="py-1 pr-2">Relevant</th>
+                <th class="py-1">Time</th>
+              </tr>
+            </thead>
+            <tbody id="consoleTasksTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="consoleTabMatches" class="max-h-40 overflow-y-auto space-y-1.5 hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+
+    <!-- 1. DASHBOARD -->
+    <section id="page-dashboard" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-bold">Overview Dashboard</h1>
+          <p class="text-xs text-[#5c5752]">Live summary of discovered opportunities, eligibility, and application progress.</p>
+        </div>
+        <button onclick="switchPage('discover')" class="btn-primary px-4 py-2 text-xs">
+          <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Go to Discover Jobs
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" id="dashboardKpis">
+        <div class="panel p-4"><p class="text-[11px] text-[#5c5752] font-semibold">Total Jobs</p><p id="kpiTotal" class="text-2xl font-bold mt-1">0</p></div>
+        <div class="panel p-4"><p class="text-[11px] text-[#5c5752] font-semibold">New (24h)</p><p id="kpiNew24" class="text-2xl font-bold mt-1 text-[#e04f16]">0</p></div>
+        <div class="panel p-4"><p class="text-[11px] text-[#5c5752] font-semibold">Eligible</p><p id="kpiEligible" class="text-2xl font-bold mt-1 text-[#166534]">0</p></div>
+        <div class="panel p-4"><p class="text-[11px] text-[#5c5752] font-semibold">High Match (>=80)</p><p id="kpiHighMatch" class="text-2xl font-bold mt-1">0</p></div>
+        <div class="panel p-4"><p class="text-[11px] text-[#5c5752] font-semibold">Saved</p><p id="kpiSaved" class="text-2xl font-bold mt-1">0</p></div>
+        <div class="panel p-4"><p class="text-[11px] text-[#5c5752] font-semibold">Applied</p><p id="kpiApplied" class="text-2xl font-bold mt-1">0</p></div>
+        <div class="panel p-4"><p class="text-[11px] text-[#5c5752] font-semibold">Interviews</p><p id="kpiInterviews" class="text-2xl font-bold mt-1">0</p></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="panel p-5">
+          <h2 class="font-bold text-sm mb-3">Platform-Wise Distribution</h2>
+          <div class="space-y-3 text-sm" id="platformDistList">
+            <div class="flex justify-between"><span>LinkedIn</span><strong id="distLinkedIn">0</strong></div>
+            <div class="flex justify-between"><span>Naukri</span><strong id="distNaukri">0</strong></div>
+            <div class="flex justify-between"><span>Indeed</span><strong id="distIndeed">0</strong></div>
+          </div>
+        </div>
+        <div class="panel p-5 lg:col-span-2">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="font-bold text-sm">Recent Search Activity</h2>
+            <button onclick="loadDashboardSummary()" class="text-xs text-[#e04f16] font-semibold">Refresh</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="border-b border-[#dcd6ce] text-[#5c5752]">
+                <tr>
+                  <th class="py-2 pr-3">Run ID</th>
+                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 pr-3">Platforms</th>
+                  <th class="py-2 pr-3">Tasks</th>
+                  <th class="py-2 pr-3">Raw / Relevant</th>
+                  <th class="py-2">Elapsed</th>
+                </tr>
+              </thead>
+              <tbody id="recentRunsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DISCOVER JOBS -->
+    <section id="page-discover" class="space-y-5 hidden">
+      <!-- Discovery Launcher Panel (Track/Category/Role Selection Near Search Button) -->
+      <div class="panel p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-lg font-bold">Discover Jobs</h1>
+            <p class="text-xs text-[#5c5752]">Select platforms, categories, and roles to run background discovery, or filter existing stored jobs below.</p>
+          </div>
+
+          <!-- Track Switcher + Search Trigger Kept Together -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-[#faf8f5] border border-[#dcd6ce] rounded-lg p-1 gap-1">
+              <button onclick="selectTrack('development')" id="tabBtnDev" class="px-3 py-1.5 rounded text-xs font-semibold bg-[#161616] text-white">
+                Development (<span id="countDev">0</span>)
+              </button>
+              <button onclick="selectTrack('data')" id="tabBtnData" class="px-3 py-1.5 rounded text-xs font-semibold text-[#5c5752]">
+                Data &amp; AI (<span id="countData">0</span>)
+              </button>
+              <button onclick="selectTrack('all')" id="tabBtnAll" class="px-3 py-1.5 rounded text-xs font-semibold text-[#5c5752]">
+                All (<span id="countAll">0</span>)
+              </button>
+            </div>
+
+            <button id="btnSearchTrack" onclick="startSelectedSearchRun()" class="btn-primary px-4 py-2 text-xs flex items-center gap-2">
+              <i id="btnSearchTrackIcon" class="fa-solid fa-magnifying-glass"></i>
+              <span id="btnSearchTrackLabel">Run Discovery Search</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Platform, Category, Role & Search Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 border-t border-[#dcd6ce]">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-[#5c5752] mb-1.5">Platforms</label>
+            <div class="flex flex-wrap gap-3 text-xs font-medium">
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="platLinkedIn" checked> LinkedIn</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="platNaukri" checked> Naukri</label>
+              <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="platIndeed" checked> Indeed</label>
+            </div>
+            <label class="block text-[11px] font-bold uppercase text-[#5c5752] mt-3 mb-1">Search Location</label>
+            <input type="text" id="discoverLocation" value="Hyderabad, Telangana, India" class="input-field text-xs">
+          </div>
+
+          <div class="md:col-span-1">
+            <label class="block text-[11px] font-bold uppercase text-[#5c5752] mb-1.5">Category</label>
+            <select id="discoverCategorySelect" onchange="onCategoryChanged()" class="input-field text-xs"></select>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-[#5c5752] mb-1">Search Freshness</label>
+                <select id="discoverFreshnessSelect" class="input-field text-xs">
+                  <option value="24" selected>Last 24 Hours</option>
+                  <option value="72">Last 3 Days</option>
+                  <option value="168">Last 7 Days</option>
+                  <option value="336">Last 14 Days</option>
+                  <option value="720">Last 30 Days</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-[#5c5752] mb-1">Custom Keyword</label>
+                <input type="text" id="customQueryInput" placeholder="e.g. Spring Boot" class="input-field text-xs">
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-[11px] font-bold uppercase text-[#5c5752]">Select Target Roles (Control Search Scope)</label>
+              <div class="flex gap-2 text-[11px]">
+                <button type="button" onclick="toggleAllRolesInCategory(true)" class="text-[#e04f16] font-semibold">Select All</button>
+                <button type="button" onclick="toggleAllRolesInCategory(false)" class="text-[#5c5752] font-semibold">Clear</button>
+              </div>
+            </div>
+            <div id="discoverRolesPicker" class="max-h-28 overflow-y-auto border border-[#dcd6ce] rounded-lg p-2 bg-[#faf8f5] flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Sort Bar for Stored Jobs -->
+      <div class="panel p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div class="lg:col-span-2">
+            <input type="text" id="filterSearchInput" oninput="debouncedLoadJobs()" placeholder="Filter results by title, company, skill..." class="input-field text-xs">
+          </div>
+          <select id="filterSite" onchange="loadJobs(1)" class="input-field text-xs">
+            <option value="all">All Platforms</option>
+            <option value="linkedin">LinkedIn Only</option>
+            <option value="naukri">Naukri Only</option>
+            <option value="indeed">Indeed Only</option>
+          </select>
+          <select id="filterEligibility" onchange="loadJobs(1)" class="input-field text-xs">
+            <option value="entry_level">Entry-Level (Exclude Senior/3+ Yrs)</option>
+            <option value="eligible">Confirmed Eligible Only</option>
+            <option value="likely_eligible">Likely Eligible</option>
+            <option value="needs_review">Needs Review</option>
+            <option value="all">All Eligibility</option>
+          </select>
+          <select id="filterFreshness" onchange="loadJobs(1)" class="input-field text-xs">
+            <option value="all" selected>All Posting Dates (DB View)</option>
+            <option value="24">Posted Last 24 Hours</option>
+            <option value="72">Posted Last 3 Days</option>
+            <option value="168">Posted Last 7 Days</option>
+            <option value="336">Posted Last 14 Days</option>
+            <option value="720">Posted Last 30 Days</option>
+          </select>
+          <select id="filterLocation" onchange="loadJobs(1)" class="input-field text-xs">
+            <option value="all">All Locations</option>
+            <option value="hyderabad">Hyderabad</option>
+            <option value="bengaluru">Bengaluru</option>
+            <option value="remote">Remote (India)</option>
+            <option value="pune">Pune</option>
+            <option value="chennai">Chennai</option>
+            <option value="mumbai">Mumbai</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#dcd6ce] text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterScore" onchange="loadJobs(1)" class="input-field w-auto text-xs">
+              <option value="70">Score &gt;= 70%</option>
+              <option value="80">Score &gt;= 80%</option>
+              <option value="90">Score &gt;= 90%</option>
+              <option value="0">All Scores</option>
+            </select>
+            <select id="filterAvailability" onchange="loadJobs(1)" class="input-field w-auto text-xs">
+              <option value="all">All Availability</option>
+              <option value="active">Active</option>
+              <option value="unknown">Unknown</option>
+              <option value="closed">Closed</option>
+              <option value="expired">Expired</option>
+            </select>
+            <select id="filterSort" onchange="loadJobs(1)" class="input-field w-auto text-xs">
+              <option value="score">Sort: Matching Score</option>
+              <option value="date_posted">Sort: Posting Date</option>
+              <option value="first_seen">Sort: Recently Discovered</option>
+            </select>
+            <button onclick="resetDiscoverFilters()" class="btn-secondary px-2.5 py-1.5 text-xs">Reset</button>
+          </div>
+          <div class="text-xs text-[#5c5752]" id="jobsResultSummary">Showing 0 jobs</div>
+        </div>
+      </div>
+
+      <!-- Job Cards Grid -->
+      <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="jobsEmpty" class="panel p-10 text-center text-sm text-[#5c5752] hidden">No matching jobs found for the active filters.</div>
+
+      <!-- Pagination -->
+      <div id="jobsPagination" class="flex items-center justify-between text-xs pt-2">
+        <button id="btnPrevPage" onclick="changePage(-1)" class="btn-secondary px-3 py-1.5">Previous</button>
+        <span id="pageIndicator" class="font-semibold text-[#5c5752]">Page 1 of 1</span>
+        <button id="btnNextPage" onclick="changePage(1)" class="btn-secondary px-3 py-1.5">Next</button>
+      </div>
+    </section>
+
+    <!-- 3. SAVED JOBS -->
+    <section id="page-saved" class="space-y-4 hidden">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-xl font-bold">Saved Jobs</h1>
+          <p class="text-xs text-[#5c5752]">Shortlisted opportunities with matching scores, notes, and apply links.</p>
+        </div>
+        <button onclick="loadSavedJobs()" class="btn-secondary px-3 py-1.5 text-xs">Refresh</button>
+      </div>
+      <div id="savedJobsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 4. APPLICATION TRACKER -->
+    <section id="page-tracker" class="space-y-4 hidden">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h1 class="text-xl font-bold">Application Tracker</h1>
+          <p class="text-xs text-[#5c5752]">Track application status, interview dates, recruiter contacts, and notes across runs.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="trackerStatusFilters">
+          <button onclick="loadTracker('all')" class="btn-secondary px-2.5 py-1 text-xs">All Tracked</button>
+          <button onclick="loadTracker('saved')" class="btn-secondary px-2.5 py-1 text-xs">Saved</button>
+          <button onclick="loadTracker('applied')" class="btn-secondary px-2.5 py-1 text-xs">Applied</button>
+          <button onclick="loadTracker('assessment')" class="btn-secondary px-2.5 py-1 text-xs">Assessment</button>
+          <button onclick="loadTracker('interview')" class="btn-secondary px-2.5 py-1 text-xs">Interview</button>
+          <button onclick="loadTracker('offer')" class="btn-secondary px-2.5 py-1 text-xs">Offer</button>
+          <button onclick="loadTracker('rejected')" class="btn-secondary px-2.5 py-1 text-xs">Rejected</button>
+          <button onclick="loadTracker('hidden')" class="btn-secondary px-2.5 py-1 text-xs">Hidden</button>
+        </div>
+      </div>
+
+      <div id="trackerStatsRow" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-xs"></div>
+
+      <div class="panel overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-[#faf8f5] border-b border-[#dcd6ce] text-[#5c5752]">
+            <tr>
+              <th class="p-3">Role &amp; Company</th>
+              <th class="p-3">Score</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Applied Date</th>
+              <th class="p-3">Interview / Follow-up</th>
+              <th class="p-3">Notes</th>
+              <th class="p-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="trackerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. PROFILE & RESUME -->
+    <section id="page-profile" class="space-y-6 hidden">
+      <div>
+        <h1 class="text-xl font-bold">Profile, Skills &amp; Resume</h1>
+        <p class="text-xs text-[#5c5752]">Persisted in SQLite. Used by the eligibility and matching engine.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onsubmit="saveProfileForm(event)" class="panel p-5 space-y-3">
+          <h2 class="font-bold text-sm">Candidate Profile &amp; Preferences</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold">Full Name</label><input id="profName" class="input-field mt-1"></div>
+            <div><label class="text-xs font-semibold">Email</label><input id="profEmail" type="email" class="input-field mt-1"></div>
+            <div><label class="text-xs font-semibold">Experience (Years)</label><input id="profExpYears" type="number" step="0.5" min="0" class="input-field mt-1"></div>
+            <div><label class="text-xs font-semibold">Experience Label</label><input id="profExpLabel" class="input-field mt-1"></div>
+            <div><label class="text-xs font-semibold">Graduation Year (optional)</label><input id="profGradYear" type="number" placeholder="e.g. 2025" class="input-field mt-1"></div>
+            <div><label class="text-xs font-semibold">Min Matching Score (%)</label><input id="prefMinScore" type="number" min="0" max="100" class="input-field mt-1"></div>
+          </div>
+          <div><label class="text-xs font-semibold">Technical Skills (comma-separated)</label><textarea id="profSkills" rows="2" class="input-field mt-1"></textarea></div>
+          <div><label class="text-xs font-semibold">Preferred Locations (comma-separated)</label><input id="prefLocations" class="input-field mt-1"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold">Remote Preference</label>
+              <select id="prefRemote" class="input-field mt-1">
+                <option value="include_remote">Include Remote Roles</option>
+                <option value="remote_only">Remote Only</option>
+                <option value="onsite_only">On-site / Hybrid Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold">Default Freshness (Hours)</label>
+              <select id="prefFreshness" class="input-field mt-1">
+                <option value="24">Last 24 Hours</option>
+                <option value="72">Last 3 Days</option>
+                <option value="168">Last 7 Days</option>
+                <option value="720">Last 30 Days</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="text-xs font-semibold">Excluded Companies (comma-separated)</label><input id="prefExclCompanies" class="input-field mt-1"></div>
+          <div><label class="text-xs font-semibold">Excluded Keywords (comma-separated)</label><input id="prefExclKeywords" class="input-field mt-1"></div>
+          <button type="submit" class="btn-primary px-4 py-2 text-xs">Save Profile &amp; Preferences</button>
+        </form>
+
+        <div class="panel p-5 space-y-4">
+          <h2 class="font-bold text-sm">Local Resume Upload &amp; Review (PDF / DOCX)</h2>
+          <p class="text-xs text-[#5c5752]">Parsed locally on your machine. Nothing is sent externally. Review extracted details before applying to your profile.</p>
+          <div class="flex items-center gap-2">
+            <input type="file" id="resumeFileInput" accept=".pdf,.docx" class="text-xs">
+            <button type="button" onclick="uploadAndParseResume()" class="btn-secondary px-3 py-1.5 text-xs">Parse Resume</button>
+          </div>
+          <div id="resumeReviewBox" class="space-y-3 border-t border-[#dcd6ce] pt-3 hidden">
+            <div><label class="text-xs font-semibold">Extracted Skills (edit before saving)</label><textarea id="resumeExtractedSkills" rows="2" class="input-field mt-1 text-xs"></textarea></div>
+            <div><label class="text-xs font-semibold">Extracted Experience / Internships</label><textarea id="resumeExtractedExp" rows="3" class="input-field mt-1 text-xs"></textarea></div>
+            <div><label class="text-xs font-semibold">Extracted Projects</label><textarea id="resumeExtractedProjects" rows="3" class="input-field mt-1 text-xs"></textarea></div>
+            <div><label class="text-xs font-semibold">Extracted Education &amp; Certifications</label><textarea id="resumeExtractedEdu" rows="2" class="input-field mt-1 text-xs"></textarea></div>
+            <button type="button" onclick="applyParsedResume()" class="btn-primary px-4 py-2 text-xs">Confirm &amp; Save to Profile</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PLATFORM HEALTH -->
+    <section id="page-health" class="space-y-4 hidden">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-xl font-bold">Platform Health Monitoring</h1>
+          <p class="text-xs text-[#5c5752]">Real-time reliability, parsing failures, rate limits, and missing-field diagnostics.</p>
+        </div>
+        <button onclick="loadPlatformHealth()" class="btn-secondary px-3 py-1.5 text-xs">Refresh</button>
+      </div>
+      <div id="healthCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 7. ACCURACY REPORTS -->
+    <section id="page-accuracy" class="space-y-4 hidden">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h1 class="text-xl font-bold">Scraping &amp; Matching Accuracy Reports</h1>
+          <p class="text-xs text-[#5c5752]">Measured against labelled benchmark datasets (no fabricated metrics).</p>
+        </div>
+        <button onclick="runBenchmarkEvaluation()" id="btnRunEval" class="btn-primary px-4 py-2 text-xs">Run Benchmark Evaluation</button>
+      </div>
+      <div id="evaluationContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- 8. SETTINGS -->
+    <section id="page-settings" class="space-y-6 hidden">
+      <div>
+        <h1 class="text-xl font-bold">Settings, Categories &amp; Automation</h1>
+        <p class="text-xs text-[#5c5752]">Configure matching weights, editable role categories, optional scheduling, and exports.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onsubmit="saveSettingsForm(event)" class="panel p-5 space-y-3">
+          <h2 class="font-bold text-sm">Matching Score Weights (Sum = 100)</h2>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div><label class="font-semibold">Title Relevance</label><input id="wTitle" type="number" class="input-field mt-1"></div>
+            <div><label class="font-semibold">Experience Compatibility</label><input id="wExp" type="number" class="input-field mt-1"></div>
+            <div><label class="font-semibold">Technical Skills</label><input id="wSkills" type="number" class="input-field mt-1"></div>
+            <div><label class="font-semibold">Location Compatibility</label><input id="wLoc" type="number" class="input-field mt-1"></div>
+            <div><label class="font-semibold">Description Relevance</label><input id="wDesc" type="number" class="input-field mt-1"></div>
+            <div><label class="font-semibold">Job Freshness</label><input id="wFresh" type="number" class="input-field mt-1"></div>
+          </div>
+
+          <h2 class="font-bold text-sm pt-3 border-t border-[#dcd6ce]">Optional Scheduled Discovery &amp; Email Digest</h2>
+          <div class="space-y-2 text-xs">
+            <label class="inline-flex items-center gap-2"><input type="checkbox" id="schedEnabled"> Enable Daily Scheduled Discovery</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="font-semibold">Run Time (HH:MM)</label><input id="schedTime" placeholder="09:00" class="input-field mt-1"></div>
+              <div><label class="font-semibold">Recipient Email</label><input id="schedEmail" type="email" class="input-field mt-1"></div>
+            </div>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" id="schedEmailEnabled"> Enable SMTP Email Digest (uses JOBSPY_SMTP_PASSWORD env var)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="font-semibold">SMTP Host</label><input id="schedSmtpHost" placeholder="smtp.gmail.com" class="input-field mt-1"></div>
+              <div><label class="font-semibold">SMTP User</label><input id="schedSmtpUser" class="input-field mt-1"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="submit" class="btn-primary px-4 py-2 text-xs">Save Settings</button>
+            <button type="button" onclick="triggerScheduledNow()" class="btn-secondary px-3 py-2 text-xs">Run Incremental Discovery Now</button>
+            <a href="/api/export-json" class="btn-secondary px-3 py-2 text-xs">Export JSON</a>
+          </div>
+        </form>
+
+        <div class="panel p-5 space-y-3">
+          <h2 class="font-bold text-sm">Editable Job Categories &amp; Roles</h2>
+          <p class="text-xs text-[#5c5752]">Customize roles per category (comma-separated) without editing code.</p>
+          <div id="settingsCategoriesEditor" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+          <button type="button" onclick="saveCategoriesEditor()" class="btn-primary px-4 py-2 text-xs">Save Category Roles</button>
+        </div>
+      </div>
+
+      <!-- Database Management -->
+      <div class="panel p-5 border border-red-200 bg-red-50/40 space-y-3">
+        <div>
+          <h2 class="font-bold text-sm text-[#991b1b]">Database Management</h2>
+          <p class="text-xs text-[#5c5752]">A timestamped backup is automatically saved in <code>output/backups/</code> before any reset.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="resetDatabase('jobs_only')" class="btn-secondary px-4 py-2 text-xs text-[#991b1b] border-red-300">
+            <i class="fa-solid fa-trash-can mr-1.5"></i>Clear Jobs &amp; History (Keep Profile)
+          </button>
+          <button type="button" onclick="resetDatabase('full')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#991b1b] text-white hover:bg-red-900">
+            <i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Delete &amp; Reset Full Database
+          </button>
+        </div>
+        <p id="dbResetStatus" class="text-xs font-medium text-[#166534] hidden"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Job Detail Drawer / Modal -->
+  <div id="jobDrawerBackdrop" class="fixed inset-0 bg-black/45 z-50 hidden flex justify-end">
+    <div class="bg-white w-full max-w-2xl h-full overflow-y-auto p-6 space-y-5 shadow-xl">
+      <div class="flex justify-between items-start gap-4 border-b border-[#dcd6ce] pb-4">
+        <div>
+          <div id="drawerBadges" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <h2 id="drawerTitle" class="text-xl font-bold"></h2>
+          <p id="drawerCompanyLoc" class="text-sm text-[#5c5752] mt-1"></p>
+        </div>
+        <button onclick="closeJobDrawer()" class="btn-secondary px-2.5 py-1 text-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-[#faf8f5] p-3 rounded-lg border border-[#dcd6ce]">
+        <div><span class="text-[#5c5752]">Experience:</span><div id="drawerExp" class="font-semibold">Unknown</div></div>
+        <div><span class="text-[#5c5752]">Posted Date:</span><div id="drawerDate" class="font-semibold">Unknown</div></div>
+        <div><span class="text-[#5c5752]">Availability:</span><div id="drawerAvail" class="font-semibold">unknown</div></div>
+        <div><span class="text-[#5c5752]">Salary:</span><div id="drawerSalary" class="font-semibold">Not listed</div></div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="btnFetchDetails" onclick="fetchDrawerJobDetails()" class="btn-secondary px-3 py-1.5 text-xs">
+          <i class="fa-solid fa-rotate mr-1"></i>Fetch Description &amp; Verify Availability
+        </button>
+        <a id="drawerApplyLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary px-4 py-1.5 text-xs">
+          Open Listing ↗
+        </a>
+      </div>
+
+      <div id="drawerScoreBox" class="panel p-4 space-y-2 bg-[#faf8f5]"></div>
+
+      <div class="panel p-4 space-y-3">
+        <h3 class="font-bold text-xs uppercase text-[#5c5752]">Application Status &amp; Notes (Explicit User Confirmation)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="drawerAppStatus" class="input-field text-xs">
+            <option value="new">New</option>
+            <option value="saved">Saved</option>
+            <option value="applied">Applied</option>
+            <option value="assessment">Assessment</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+            <option value="withdrawn">Withdrawn</option>
+            <option value="hidden">Hidden</option>
+          </select>
+          <input type="date" id="drawerInterviewDate" class="input-field text-xs" title="Interview Date">
+          <input type="date" id="drawerFollowUpDate" class="input-field text-xs" title="Follow-up Date">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="drawerRecruiterName" placeholder="Recruiter Name" class="input-field text-xs">
+          <input type="text" id="drawerRecruiterContact" placeholder="Recruiter Email / Phone" class="input-field text-xs">
+        </div>
+        <textarea id="drawerAppNotes" rows="2" placeholder="Personal notes..." class="input-field text-xs"></textarea>
+        <button onclick="saveDrawerApplication()" class="btn-primary px-3 py-1.5 text-xs">Save Application Record</button>
+      </div>
+
+      <div id="drawerSources" class="text-xs space-y-1"></div>
+
+      <div>
+        <h3 class="font-bold text-xs uppercase text-[#5c5752] mb-2">Job Description</h3>
+        <div id="drawerDescription" class="text-xs leading-relaxed whitespace-pre-wrap bg-[#faf8f5] p-3 rounded-lg border border-[#dcd6ce]"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -36,10 +36,12 @@ from jobspy.model import (
 )
 from jobspy.util import (
     RequestsRotating,
+    backoff_delay,
     check_status,
     create_session,
     description_fields,
     get_enum_from_job_type,
+    parse_relative_date,
     plain_converter,
 )
 
@@ -80,6 +82,7 @@ class LinkedIn(Scraper):
                 break
 
             self.pages_processed = page
+            self.telemetry.pages_retrieved = page
 
             soup = BeautifulSoup(response.text, "html.parser")
             job_cards = soup.find_all(class_="base-search-card")
@@ -88,12 +91,20 @@ class LinkedIn(Scraper):
                     response.text.strip() != empty_page
                     and "authwall" in response.text.lower()
                 ):
+                    self.telemetry.auth_required = True
+                    self.telemetry.status_category = (
+                        "partial" if job_list else "auth_required"
+                    )
                     self.warn(
                         "LinkedIn returned authwall/verification challenge. Stopping pagination."
                     )
                     break
                 elif response.text.strip() != empty_page and not soup.find_all("li"):
-                    self.warn("Unexpected page with no jobs (throttled or blocked)")
+                    self.telemetry.extraction_failed = True
+                    self.telemetry.status_category = (
+                        "partial" if job_list else "extraction_failed"
+                    )
+                    self.warn("Unexpected page with no jobs (throttled or DOM changed)")
                     break
                 elif start:
                     self.log.info(
@@ -119,6 +130,7 @@ class LinkedIn(Scraper):
                     new_cards.append((job_id, job_card))
 
             self.raw_records_collected += len(new_cards)
+            self.telemetry.raw_records_collected = self.raw_records_collected
 
             for job_id, job_card in new_cards:
                 try:
@@ -158,14 +170,14 @@ class LinkedIn(Scraper):
                     url, params={**params, "start": start}, timeout=15
                 )
                 self.last_status_code = response.status_code
+                self.telemetry.last_status_code = response.status_code
                 if response.status_code == 200:
                     return response
                 elif response.status_code == 429:
                     self.rate_limited = True
+                    self.telemetry.rate_limited = True
                     if attempt < max_retries:
-                        sleep_time = backoff * (2 ** (attempt - 1)) + random.uniform(
-                            0.5, 1.5
-                        )
+                        sleep_time = backoff_delay(attempt, base=backoff)
                         self.log.warning(
                             f"LinkedIn HTTP 429 (rate limited) on start={start}. "
                             f"Backing off for {sleep_time:.1f}s (attempt {attempt}/{max_retries})..."
@@ -173,6 +185,11 @@ class LinkedIn(Scraper):
                         time.sleep(sleep_time)
                         continue
                     else:
+                        self.telemetry.status_category = (
+                            "partial"
+                            if self.raw_records_collected > 0
+                            else "rate_limited"
+                        )
                         self.warn(
                             f"LinkedIn rate limit reached (HTTP 429) at start={start}. "
                             "Stopping further requests for this query to protect IP. Retaining partial results."
@@ -180,7 +197,7 @@ class LinkedIn(Scraper):
                         return None
                 elif response.status_code in (500, 502, 503, 504):
                     if attempt < max_retries:
-                        sleep_time = backoff * attempt + random.uniform(0.5, 1.5)
+                        sleep_time = backoff_delay(attempt, base=backoff)
                         self.log.warning(
                             f"LinkedIn server error HTTP {response.status_code}. "
                             f"Retrying in {sleep_time:.1f}s (attempt {attempt}/{max_retries})..."
@@ -189,7 +206,10 @@ class LinkedIn(Scraper):
                         continue
                     else:
                         self.fail(
-                            f"LinkedIn server error HTTP {response.status_code} after {max_retries} attempts"
+                            f"LinkedIn server error HTTP {response.status_code} after {max_retries} attempts",
+                            status_category="partial"
+                            if self.raw_records_collected > 0
+                            else "unavailable",
                         )
                         return None
                 else:
@@ -201,16 +221,21 @@ class LinkedIn(Scraper):
                 TimeoutError,
             ) as e:
                 if attempt < max_retries:
-                    sleep_time = backoff * attempt + random.uniform(0.5, 1.5)
+                    sleep_time = backoff_delay(attempt, base=backoff)
                     self.log.warning(
                         f"Network error: {e}. Retrying in {sleep_time:.1f}s (attempt {attempt}/{max_retries})..."
                     )
                     time.sleep(sleep_time)
                 else:
-                    self.fail(f"Network error after {max_retries} retries: {e}")
+                    self.fail(
+                        f"Network error after {max_retries} retries: {e}",
+                        status_category="partial"
+                        if self.raw_records_collected > 0
+                        else "unavailable",
+                    )
                     return None
             except Exception as e:
-                self.fail(str(e))
+                self.fail(str(e), status_category="unavailable")
                 return None
         return None
 
@@ -274,12 +299,16 @@ class LinkedIn(Scraper):
             location = parse_location("Hyderabad, Telangana, India")
 
         time_tag = job_card.find("time")
-        try:
-            date_posted = (
-                date.fromisoformat(str(time_tag["datetime"])) if time_tag else None
-            )
-        except (TypeError, KeyError, ValueError):
-            date_posted = None
+        date_posted = None
+        if time_tag:
+            dt_attr = time_tag.get("datetime")
+            if dt_attr:
+                try:
+                    date_posted = date.fromisoformat(str(dt_attr)[:10])
+                except ValueError:
+                    date_posted = parse_relative_date(str(dt_attr))
+            if date_posted is None:
+                date_posted = parse_relative_date(time_tag.get_text(" ", strip=True))
 
         job_link = job_card.find("a", class_="base-card__full-link", href=True)
         job_url = (
@@ -291,6 +320,13 @@ class LinkedIn(Scraper):
         job_details = (
             self._fetch_details(job_id) if self.scraper_input.fetch_description else {}
         )
+        remote_flag = is_job_remote(title, location)
+        work_mode = "Remote" if remote_flag else None
+        if (
+            not work_mode
+            and "hybrid" in f"{title} {location.display_location()}".lower()
+        ):
+            work_mode = "Hybrid"
 
         return JobPost(
             id=f"li-{job_id}",
@@ -298,7 +334,8 @@ class LinkedIn(Scraper):
             company=company,
             company_url=company_url,
             location=location,
-            is_remote=is_job_remote(title, location),
+            is_remote=remote_flag,
+            work_from_home_type=work_mode,
             date_posted=date_posted,
             job_url=job_url,
         ).model_copy(update=job_details)

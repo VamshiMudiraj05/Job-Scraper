@@ -123,7 +123,9 @@ class SearchCompletenessReport:
     missing_application_url: int = 0
     missing_description: int = 0
     incomplete_metadata: int = 0
+    ineligible_excluded: int = 0
     source_errors: dict[str, list[str]] = field(default_factory=dict)
+    source_telemetry: dict[str, list[dict[str, object]]] = field(default_factory=dict)
     is_estimate: bool = False
 
     def summary_text(self) -> str:
@@ -223,12 +225,27 @@ class JobDiscoveryRunner:
                         fetch_description=self.config.fetch_description,
                         verbose=1,
                     )
-                    report.queries_completed += 1
-                    report.raw_records_collected += len(df)
+                    raw_count = len(df)
+                    report.raw_records_collected += raw_count
 
-                    if hasattr(df, "attrs") and "errors" in df.attrs:
-                        for s, err in df.attrs["errors"].items():
-                            report.source_errors.setdefault(s, []).append(str(err))
+                    errors_attr = (
+                        df.attrs.get("errors", {}) if hasattr(df, "attrs") else {}
+                    )
+                    telemetry_attr = (
+                        df.attrs.get("telemetry", {}) if hasattr(df, "attrs") else {}
+                    )
+                    for s, err in errors_attr.items():
+                        report.source_errors.setdefault(s, []).append(str(err))
+                    for s, tel in telemetry_attr.items():
+                        report.pages_processed += int(
+                            tel.get("pages_retrieved", 0) or 0
+                        )
+                        report.source_telemetry.setdefault(s, []).append(tel)
+
+                    if errors_attr and len(errors_attr) >= len(sources) and df.empty:
+                        report.queries_failed += 1
+                    else:
+                        report.queries_completed += 1
 
                     if not df.empty:
                         all_raw_dfs.append(df)

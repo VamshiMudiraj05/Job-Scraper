@@ -21,6 +21,14 @@ python -m pip install -r requirements.txt
 echo [3/3] Installing package in editable mode...
 python -m pip install -e . --no-build-isolation
 
+echo [4/4] Verifying core imports...
+python -c "import flask, pypdf, yaml, pandas, pydantic, jobspy; print('Core dependencies verified.')"
+if %ERRORLEVEL% neq 0 (
+    echo [ERROR] Dependency verification failed.
+    pause
+    exit /b 1
+)
+
 echo ========================================================
 echo   Setup completed successfully!
 echo   You can now run:

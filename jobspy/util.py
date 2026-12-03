@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import logging
+import random
 import re
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from itertools import cycle
 from typing import Any, TypeVar
 
@@ -159,3 +160,60 @@ def get_enum_from_job_type(job_type_str: str) -> JobType | None:
         return JobType(job_type_str)
     except ValueError:
         return None
+
+
+def parse_relative_date(
+    text: str | None, reference_date: date | None = None
+) -> date | None:
+    """Parse ISO or relative posting dates ('Today', '2 days ago', etc.); None if unknown."""
+    if not text or not isinstance(text, str):
+        return None
+    cleaned = " ".join(text.strip().lower().split())
+    if not cleaned:
+        return None
+
+    ref = reference_date or datetime.now(timezone.utc).date()
+
+    # Exact ISO prefix YYYY-MM-DD
+    iso_match = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", cleaned)
+    if iso_match:
+        try:
+            return date.fromisoformat(iso_match.group(1))
+        except ValueError:
+            pass
+
+    if any(
+        tok in cleaned
+        for tok in (
+            "today",
+            "just now",
+            "just posted",
+            "few hours",
+            "hour ago",
+            "hours ago",
+            "minute ago",
+            "minutes ago",
+        )
+    ):
+        return ref
+    if "yesterday" in cleaned:
+        return ref - timedelta(days=1)
+
+    m_days = re.search(r"\b(\d+)\+?\s*day(?:s)?\s+ago\b", cleaned)
+    if m_days:
+        return ref - timedelta(days=int(m_days.group(1)))
+
+    m_weeks = re.search(r"\b(\d+)\+?\s*week(?:s)?\s+ago\b", cleaned)
+    if m_weeks:
+        return ref - timedelta(weeks=int(m_weeks.group(1)))
+
+    m_months = re.search(r"\b(\d+)\+?\s*month(?:s)?\s+ago\b", cleaned)
+    if m_months:
+        return ref - timedelta(days=int(m_months.group(1)) * 30)
+
+    return None
+
+
+def backoff_delay(attempt: int, base: float = 2.5, max_delay: float = 20.0) -> float:
+    delay = min(max_delay, base * (2 ** max(0, attempt - 1)))
+    return delay + random.uniform(0.3, 1.2)
