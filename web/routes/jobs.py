@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -62,10 +63,10 @@ def sanitize_record_value(val: Any) -> Any:
     return val
 
 
-def sanitize_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def sanitize_records(records: Sequence[Mapping[Any, Any]]) -> list[dict[str, Any]]:
     cleaned_records = []
     for rec in records:
-        cleaned = {k: sanitize_record_value(v) for k, v in rec.items()}
+        cleaned = {str(k): sanitize_record_value(v) for k, v in rec.items()}
         cleaned["track"] = classify_track(cleaned.get("title"))
         for json_col in (
             "score_breakdown",
@@ -137,7 +138,7 @@ def dashboard_summary():
 
 
 @jobs_bp.route("/api/jobs")
-def get_jobs():
+def get_jobs() -> Any:
     svc = current_app.extensions["jobspy"]
     db = svc["db"]
     db_path: Path = svc["db_path"]
@@ -312,7 +313,7 @@ def fetch_job_details_on_demand(job_id: str):
 
 
 @jobs_bp.route("/api/export-csv")
-def export_csv():
+def export_csv() -> Any:
     svc = current_app.extensions["jobspy"]
     db = svc["db"]
     db_path: Path = svc["db_path"]

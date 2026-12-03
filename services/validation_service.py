@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -332,9 +333,9 @@ def normalize_posted_date(raw_date: Any) -> str | None:
     return parsed.isoformat() if parsed else None
 
 
-def normalize_job_record(raw_rec: dict[str, Any]) -> dict[str, Any]:
+def normalize_job_record(raw_rec: Mapping[Any, Any]) -> dict[str, Any]:
     """Validate and normalize a single raw job record into standardized schema fields."""
-    rec = {k: clean_scalar(v) for k, v in raw_rec.items()}
+    rec = {str(k): clean_scalar(v) for k, v in raw_rec.items()}
     site = safe_str(rec.get("site")).lower()
     title = safe_str(rec.get("title"))
     job_url = safe_str(rec.get("job_url"))

@@ -1,6 +1,6 @@
 # Evaluation Report: India Fresher & Entry-Level Multi-Platform Benchmark (Sample Fixture)
 
-- **Evaluated At:** 2026-12-03T08:30:56.820308+00:00
+- **Evaluated At:** 2026-12-03T15:31:09.389794+00:00
 - **Dataset Type:** labelled_offline_fixture
 - **Sample Size:** 18 labelled listings, 3 duplicate pairs
 - **Limitations:** Curated 18-listing offline benchmark across LinkedIn, Naukri, and Indeed covering eligibility edge cases, false positives, and cross-board deduplication. Expand with live verified listings via evaluation/datasets/ for 100/platform scale.
